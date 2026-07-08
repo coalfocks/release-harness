@@ -1,0 +1,115 @@
+# Skriber-specific configuration for Release Harness
+# Demonstrates a real-world setup with all features enabled
+
+project:
+  name: skriber
+  language: typescript
+
+change_types:
+  frontend:
+    paths:
+      - "src/**"
+      - "app/**"
+      - "components/**"
+      - "pages/**"
+    gates: [lint, test, snapshot]
+
+  backend:
+    paths:
+      - "api/**"
+      - "services/**"
+      - "server/**"
+      - "workers/**"
+    gates: [lint, test, integration, smoke]
+
+  recording:
+    paths:
+      - "**/record*/**"
+      - "**/transcript*/**"
+      - "**/audio*/**"
+    gates: [lint, test, integration, smoke, manual-approval]
+    approvers: ["@coalfocks"]
+
+  billing:
+    paths:
+      - "**/billing/**"
+      - "**/payment*/**"
+      - "**/subscription*/**"
+      - "**/stripe*"
+    gates: [lint, test, integration, security-scan, manual-approval]
+    approvers: ["@coalfocks"]
+
+  auth:
+    paths:
+      - "**/auth/**"
+      - "**/middleware/auth*"
+      - "**/cognito*"
+      - "**/session*"
+    gates: [lint, test, integration, security-scan, manual-approval]
+    approvers: ["@coalfocks"]
+
+  infra:
+    paths:
+      - "terraform/**"
+      - "infra/**"
+      - ".github/workflows/**"
+      - "docker*"
+      - "bitrise*.yml"
+    gates: [dry-run, manual-approval]
+    approvers: ["@coalfocks"]
+
+  mobile:
+    paths:
+      - "mobile/**"
+      - "ios/**"
+      - "android/**"
+      - "capacitor.config.*"
+    gates: [lint, test]
+
+  docs:
+    paths: ["docs/**", "*.md", "README*"]
+    gates: []
+
+# LLM diff analysis using OpenAI
+analysis:
+  provider: openai
+  model: gpt-4o
+  api_key: ${OPENAI_API_KEY}
+
+# Axiom for error monitoring + auto-rollback
+monitoring:
+  provider: axiom
+  config:
+    api_key: ${AXIOM_API_KEY}
+    org_id: ${AXIOM_ORG_ID}
+    dataset: production
+  error_threshold: 0.03   # 3% error rate = rollback
+  latency_threshold_ms: 3000
+  watch_duration_seconds: 900  # 15 min post-deploy watch
+
+# AWS staged deployment
+deployment:
+  strategy: staged
+  environments:
+    - name: uat
+      auto_promote: true
+      smoke_tests: true
+      provider: aws
+      provider_config:
+        cluster: skriber-uat
+        service: skriber-api-uat
+    - name: production
+      auto_promote: false
+      smoke_tests: true
+      rollback_on_failure: true
+      provider: aws
+      provider_config:
+        cluster: skriber-prod
+        service: skriber-api-prod
+
+# Telegram notifications
+notifications:
+  provider: telegram
+  config:
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: "${SKRIBBER_ENGINEERING_CHAT}"

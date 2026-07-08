@@ -1,0 +1,73 @@
+# Example configuration for a generic project
+# Copy to .release-harness.yml and customize
+
+project:
+  name: my-app
+  language: typescript
+
+# Define what types of changes exist and what gates they trigger
+# Each path pattern uses glob syntax
+change_types:
+  frontend:
+    paths: ["src/**", "app/**", "components/**"]
+    gates: [lint, test, snapshot]
+
+  backend:
+    paths: ["api/**", "services/**", "server/**"]
+    gates: [lint, test, integration]
+
+  critical:
+    paths: ["billing/**", "auth/**", "payments/**", "security/**"]
+    gates: [lint, test, integration, security-scan, manual-approval]
+    approvers: ["@owner"]
+
+  infra:
+    paths: ["terraform/**", "infra/**", "docker*", ".github/workflows/**"]
+    gates: [dry-run, manual-approval]
+
+  docs:
+    paths: ["docs/**", "*.md", "README*"]
+    gates: []  # no gates for documentation
+
+# LLM provider for diff analysis (optional)
+# Set to 'none' for rule-based analysis only
+# Supports: openai, anthropic, google, local, none
+analysis:
+  provider: none
+  # provider: openai
+  # model: gpt-4o
+  # api_key: ${OPENAI_API_KEY}
+
+# Monitoring provider (optional)
+# Supports: axiom, datadog, cloudwatch, prometheus, none
+monitoring:
+  provider: none
+  # provider: axiom
+  # config:
+  #   api_key: ${AXIOM_API_KEY}
+  #   org_id: ${AXIOM_ORG_ID}
+  #   dataset: production
+  # error_threshold: 0.05  # 5% error rate triggers rollback
+  # latency_threshold_ms: 2000
+  # watch_duration_seconds: 900  # 15 minutes
+
+# Deployment strategy (optional)
+deployment:
+  strategy: staged
+  environments:
+    - name: staging
+      auto_promote: true
+      smoke_tests: true
+    - name: production
+      auto_promote: false  # requires manual trigger or harness approval
+      smoke_tests: true
+      rollback_on_failure: true
+
+# Notifications (optional)
+# Supports: slack, telegram, discord, webhook, none
+notifications:
+  provider: none
+  # provider: slack
+  # config:
+  #   webhook_url: ${SLACK_WEBHOOK_URL}
+  #   channel: "#releases"

@@ -1,0 +1,50 @@
+name: release-harness
+version: 0.1.0
+description: Model-agnostic engineering release harness for safe post-PR lifecycle management
+main: dist/index.js
+types: dist/index.d.ts
+bin:
+  release-harness: dist/cli.js
+scripts:
+  build: tsc
+  dev: tsc --watch
+  test: jest
+  lint: eslint src --ext .ts
+  prepare: npm run build
+keywords:
+  - release
+  - deployment
+  - ci-cd
+  - safety-gates
+  - automated-testing
+  - rollback
+  - monitoring
+  - model-agnostic
+author: Coal Fox
+license: MIT
+repository:
+  type: git
+  url: https://github.com/coalfocks/release-harness.git
+engines:
+  node: ">=18.0.0"
+dependencies:
+  yaml: "^2.4.0"
+  simple-git: "^3.24.0"
+  zod: "^3.23.0"
+  chalk: "^4.1.2"
+  ora: "^5.4.1"
+  dotenv: "^16.4.0"
+  minimatch: "^9.0.0"
+devDependencies:
+  typescript: "^5.4.0"
+  "@types/node": "^20.11.0"
+  "@types/jest": "^29.5.0"
+  jest: "^29.7.0"
+  ts-jest: "^29.1.0"
+  eslint: "^8.57.0"
+  "@typescript-eslint/eslint-plugin": "^7.0.0"
+  "@typescript-eslint/parser": "^7.0.0"
+files:
+  - dist
+  - README.md
+  - LICENSE

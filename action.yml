@@ -1,0 +1,39 @@
+name: Release Harness
+description: Model-agnostic post-PR lifecycle management — test, review, deploy, monitor, rollback
+inputs:
+  config:
+    description: Path to .release-harness.yml config file
+    required: false
+    default: .release-harness.yml
+  github-token:
+    description: GitHub token for PR analysis
+    required: true
+  pr-number:
+    description: PR number to analyze (auto-detected if not provided)
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Install Release Harness
+      shell: bash
+      run: npm install -g @coalfocks/release-harness
+
+    - name: Run Release Harness
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        PR_NUMBER="${{ inputs.pr-number }}"
+        if [ -z "$PR_NUMBER" ]; then
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+        fi
+
+        release-harness run \
+          --pr "$PR_NUMBER" \
+          --repo "${{ github.repository }}" \
+          --config "${{ inputs.config }}"
